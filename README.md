@@ -13,7 +13,7 @@ IntelliJ imports the root `pom.xml` (`platform` + `app`).
 | `config` | Security, CORS, correlation headers, API errors (open) |
 | `identity` | SHIPPER and PROVIDER accounts, shipper profile and address, agency travelers (`/api/agency/travelers`) |
 | `provider` | Public agency card, verification, and agency analytics (`GET /api/providers/me/analytics`, `POST /api/providers/{id}/reviews`) |
-| `media` | Signed uploads (MinIO / S3) |
+| `media` | Signed uploads (Cloudflare R2 / S3) |
 | `notification` | OTP mail, contact form, and the traveler welcome mail (login and password). Sends through Envoy `POST /api/v1/send` when `ENVOY_API_KEY` is set, otherwise SMTP. `POST /api/webhooks/envoy` receives signed delivery events |
 | `payments` | Stripe Billing, Connect, parcel PaymentIntent |
 | `logistics` | Feed, requests, kilos, tracking, agency handovers (`/api/agency/handovers`) |
@@ -30,7 +30,7 @@ IntelliJ imports the root `pom.xml` (`platform` + `app`).
 - Cross-module work uses in-process Spring application events (no RabbitMQ)
 - Transactional mail uses [Envoy](https://envoy.flowenagency.com/docs) when `ENVOY_API_KEY` is set (`ENVOY_BASE_URL` defaults to `https://envoy.flowenagency.com/api/v1`). Mail still stays off until `AGENCE_NOTIFY_EMAIL_ENABLED=true`. Without an Envoy key, SMTP (`MAIL_HOST`, `MAIL_PASSWORD`) is used instead. Delivery events come back on `POST /api/webhooks/envoy`, checked with `ENVOY_WEBHOOK_SECRET` (`whsec_…`, shown once in Console → Webhooks).
 
-Infrastructure is in `docker-compose.yml` (Postgres + MinIO). Start Docker Desktop, then from this folder:
+Infrastructure is in `docker-compose.yml` (Postgres). File storage uses Cloudflare R2 through the `AGENCE_S3_*` variables. Start Docker Desktop, then from this folder:
 
 ```powershell
 docker compose up -d
