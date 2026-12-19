@@ -1,0 +1,11 @@
+target/
+.env
+.idea/workspace.xml
+.idea/shelf/
+.idea/httpRequests/
+.idea/dataSources/
+.idea/libraries/
+*.iml
+.classpath
+.project
+.settings/

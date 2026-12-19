@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="app" />
+        <module name="platform" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel target="21">
+      <module name="gateway" target="21" />
+      <module name="identity-service" target="21" />
+      <module name="logistics-service" target="21" />
+      <module name="media-service" target="21" />
+      <module name="messaging-service" target="21" />
+      <module name="notification-service" target="21" />
+      <module name="payments-service" target="21" />
+      <module name="provider-service" target="21" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_STRING" value="-parameters" />
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="agence-admin" options="" />
+      <module name="app" options="-parameters" />
+      <module name="gateway" options="-parameters" />
+      <module name="identity-service" options="-parameters" />
+      <module name="logistics-service" options="-parameters" />
+      <module name="media-service" options="-parameters" />
+      <module name="messaging-service" options="-parameters" />
+      <module name="notification-service" options="-parameters" />
+      <module name="payments-service" options="-parameters" />
+      <module name="platform" options="-parameters" />
+      <module name="provider-service" options="-parameters" />
+    </option>
+  </component>
+</project>

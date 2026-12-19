@@ -1,0 +1,2 @@
+-- Kept for reference. docker-compose now creates database "agence" via POSTGRES_DB.
+-- Module schemas are created by Flyway (V1__schemas.sql).

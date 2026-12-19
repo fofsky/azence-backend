@@ -1,0 +1,2 @@
+ALTER TABLE payments.subscriptions
+    ADD COLUMN IF NOT EXISTS refunded BOOLEAN NOT NULL DEFAULT FALSE;

@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="AgenceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="app" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.agencecolis.AgenceApplication" />
+    <option name="SHORTEN_COMMAND_LINE" value="ARGS_FILE" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
