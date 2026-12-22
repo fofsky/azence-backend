@@ -1,4 +1,5 @@
 target/
+.tools/
 .env
 .env.hostinger
 .idea/workspace.xml

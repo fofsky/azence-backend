@@ -61,13 +61,54 @@ agence:
     access-key: ${AGENCE_S3_ACCESS_KEY:agence}
     secret-key: ${AGENCE_S3_SECRET_KEY:agencecolis}
   mail:
-    from: ${MAIL_FROM:Agence Colis <noreply@example.com>}
-    contact-inbox: ${MAIL_CONTACT_INBOX:noreply@example.com}
+    from: ${MAIL_FROM:AZENCE <no-reply@azence.io>}
+    contact-inbox: ${MAIL_CONTACT_INBOX:contact@azence.io}
     email-enabled: ${AGENCE_NOTIFY_EMAIL_ENABLED:false}
+    stripe-emails-enabled: ${AGENCE_STRIPE_ENVOY_EMAIL_ENABLED:false}
+    legacy-fallback-on-config-error: ${AGENCE_MAIL_LEGACY_FALLBACK_ON_CONFIG_ERROR:false}
+    app-public-url: ${APP_PUBLIC_URL:https://azence.io}
+    agency-dashboard-url: ${AGENCY_DASHBOARD_URL:https://azence.io/dashboard}
     envoy:
       base-url: ${ENVOY_BASE_URL:https://envoy.flowenagency.com/api/v1}
       api-key: ${ENVOY_API_KEY:}
       webhook-secret: ${ENVOY_WEBHOOK_SECRET:}
+    envoy-templates:
+      otp: ${ENVOY_TEMPLATE_OTP:}
+      otp-en: ${ENVOY_TEMPLATE_OTP_EN:}
+      traveler-welcome: ${ENVOY_TEMPLATE_TRAVELER_WELCOME:}
+      traveler-welcome-en: ${ENVOY_TEMPLATE_TRAVELER_WELCOME_EN:}
+      agency-report-warning: ${ENVOY_TEMPLATE_AGENCY_REPORT_WARNING:}
+      agency-report-warning-en: ${ENVOY_TEMPLATE_AGENCY_REPORT_WARNING_EN:}
+      dispute-notification: ${ENVOY_TEMPLATE_DISPUTE_NOTIFICATION:}
+      dispute-notification-en: ${ENVOY_TEMPLATE_DISPUTE_NOTIFICATION_EN:}
+      admin-invite: ${ENVOY_TEMPLATE_ADMIN_INVITE:}
+      admin-invite-en: ${ENVOY_TEMPLATE_ADMIN_INVITE_EN:}
+      welcome: ${ENVOY_TEMPLATE_WELCOME:}
+      welcome-en: ${ENVOY_TEMPLATE_WELCOME_EN:}
+      parcel-arrived: ${ENVOY_TEMPLATE_PARCEL_ARRIVED:}
+      parcel-arrived-en: ${ENVOY_TEMPLATE_PARCEL_ARRIVED_EN:}
+      contact-notification: ${ENVOY_TEMPLATE_CONTACT_NOTIFICATION:}
+      contact-notification-en: ${ENVOY_TEMPLATE_CONTACT_NOTIFICATION_EN:}
+      payment-receipt: ${ENVOY_TEMPLATE_PAYMENT_RECEIPT:}
+      payment-receipt-en: ${ENVOY_TEMPLATE_PAYMENT_RECEIPT_EN:}
+      payment-failed: ${ENVOY_TEMPLATE_PAYMENT_FAILED:}
+      payment-failed-en: ${ENVOY_TEMPLATE_PAYMENT_FAILED_EN:}
+      invoice-due: ${ENVOY_TEMPLATE_INVOICE_DUE:}
+      invoice-due-en: ${ENVOY_TEMPLATE_INVOICE_DUE_EN:}
+      subscription-renewal: ${ENVOY_TEMPLATE_SUBSCRIPTION_RENEWAL:}
+      subscription-renewal-en: ${ENVOY_TEMPLATE_SUBSCRIPTION_RENEWAL_EN:}
+      card-expiring: ${ENVOY_TEMPLATE_CARD_EXPIRING:}
+      card-expiring-en: ${ENVOY_TEMPLATE_CARD_EXPIRING_EN:}
+      subscription-canceled: ${ENVOY_TEMPLATE_SUBSCRIPTION_CANCELED:}
+      subscription-canceled-en: ${ENVOY_TEMPLATE_SUBSCRIPTION_CANCELED_EN:}
+      refund-issued: ${ENVOY_TEMPLATE_REFUND_ISSUED:}
+      refund-issued-en: ${ENVOY_TEMPLATE_REFUND_ISSUED_EN:}
+      connect-action-required: ${ENVOY_TEMPLATE_CONNECT_ACTION_REQUIRED:}
+      connect-action-required-en: ${ENVOY_TEMPLATE_CONNECT_ACTION_REQUIRED_EN:}
+      payout-sent: ${ENVOY_TEMPLATE_PAYOUT_SENT:}
+      payout-sent-en: ${ENVOY_TEMPLATE_PAYOUT_SENT_EN:}
+      payout-failed: ${ENVOY_TEMPLATE_PAYOUT_FAILED:}
+      payout-failed-en: ${ENVOY_TEMPLATE_PAYOUT_FAILED_EN:}
   payments:
     success-url: ${PAYMENTS_SUCCESS_URL:http://localhost:3000/subscribe/success}
     cancel-url: ${PAYMENTS_CANCEL_URL:http://localhost:3000/subscribe/cancel}

@@ -13,10 +13,11 @@ import com.agencecolis.platform.error.ForbiddenException;
 import com.agencecolis.platform.error.NotFoundException;
 import com.agencecolis.platform.identity.Role;
 import com.agencecolis.platform.security.JwtPrincipal;
+import com.agencecolis.identity.ProviderDirectory;
 import com.agencecolis.provider.domain.Profile;
 import com.agencecolis.provider.repo.ProfileRepository;
 import com.agencecolis.provider.service.AdminProviderService;
-import com.agencecolis.provider.service.ProviderReportNotificationService;
+import com.agencecolis.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,8 +42,9 @@ public class ProviderReportService {
     private final ProviderReportRepository providerReportRepository;
     private final ProviderReportThresholdStateRepository thresholdStateRepository;
     private final AdminJournal adminJournal;
-    private final ProviderReportNotificationService notificationService;
+    private final NotificationService notificationService;
     private final AdminProviderService adminProviderService;
+    private final ProviderDirectory providerDirectory;
 
     @Transactional(readOnly = true)
     public ProviderReportStatusResponse status(JwtPrincipal principal, UUID providerUserId) {
@@ -112,7 +114,14 @@ public class ProviderReportService {
             state.clearWarningSent();
             thresholdStateRepository.save(state);
         } else if (distinct == WARNING_THRESHOLD && state.getWarningSentAt() == null) {
-            notificationService.sendWarningIfPossible(profile, distinct);
+            notificationService.sendAgencyReportWarning(new NotificationService.AgencyReportWarningRequest(
+                    profile.getUserId(),
+                    providerEmail(profile),
+                    profile.getDisplayName(),
+                    profile.getDisplayName(),
+                    distinct,
+                    profile.getId() + "-threshold-" + WARNING_THRESHOLD
+            ));
             state.markWarningSent(now);
             thresholdStateRepository.save(state);
         }
@@ -121,6 +130,11 @@ public class ProviderReportService {
             state.markAutoSuspended(now);
             thresholdStateRepository.save(state);
         }
+    }
+
+    private String providerEmail(Profile profile) {
+        var account = providerDirectory.byUserId().get(profile.getUserId());
+        return account == null || account.email() == null ? "" : account.email().trim();
     }
 
     private Profile requireProviderProfile(UUID providerUserId) {

@@ -18,7 +18,9 @@ import com.stripe.StripeClient;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Account;
 import com.stripe.model.Event;
+import com.stripe.model.Invoice;
 import com.stripe.model.PaymentIntent;
+import com.stripe.model.Payout;
 import com.stripe.model.StripeObject;
 import com.stripe.model.checkout.Session;
 import lombok.RequiredArgsConstructor;
@@ -46,6 +48,7 @@ public class WebhookService {
     private final ChargeRepository chargeRepository;
     private final PaymentEventPublisher eventPublisher;
     private final PromoService promoService;
+    private final StripeWebhookEmailService stripeWebhookEmailService;
 
     @Transactional
     public void handle(String payload, String signatureHeader) {
@@ -53,9 +56,16 @@ public class WebhookService {
         if (stripeEventRepository.existsById(event.getId())) {
             return;
         }
-        stripeEventRepository.save(new StripeEvent(event.getId(), event.getType(), Instant.now()));
-
         StripeObject dataObject = event.getDataObjectDeserializer().getObject().orElse(null);
+        String objectId = dataObject == null ? null : extractObjectId(dataObject);
+        StripeEvent persisted = stripeEventRepository.save(new StripeEvent(
+                event.getId(),
+                event.getType(),
+                Instant.now(),
+                event.getLivemode(),
+                objectId
+        ));
+
         switch (event.getType()) {
             case "checkout.session.completed" -> {
                 Session session = resolveCheckoutSession(event, dataObject);
@@ -68,20 +78,68 @@ public class WebhookService {
             case "payment_intent.succeeded" -> {
                 if (dataObject instanceof PaymentIntent intent) {
                     onPaymentIntentSucceeded(intent);
+                    stripeWebhookEmailService.dispatchIfEnabled(event, dataObject, persisted);
                 }
             }
             case "payment_intent.payment_failed" -> {
                 if (dataObject instanceof PaymentIntent intent) {
                     onPaymentIntentFailed(intent);
+                    stripeWebhookEmailService.dispatchIfEnabled(event, dataObject, persisted);
                 }
             }
             case "account.updated" -> {
                 if (dataObject instanceof Account account) {
                     onAccountUpdated(account);
+                    stripeWebhookEmailService.dispatchIfEnabled(event, dataObject, persisted);
+                }
+            }
+            case "invoice.paid", "invoice.payment_failed", "invoice.finalized", "invoice.upcoming" -> {
+                if (dataObject instanceof Invoice invoice) {
+                    stripeWebhookEmailService.dispatchIfEnabled(event, invoice, persisted);
+                }
+            }
+            case "customer.subscription.trial_will_end", "customer.subscription.deleted" -> {
+                if (dataObject instanceof com.stripe.model.Subscription subscription) {
+                    stripeWebhookEmailService.dispatchIfEnabled(event, subscription, persisted);
+                }
+            }
+            case "charge.refunded" -> {
+                if (dataObject instanceof com.stripe.model.Charge charge) {
+                    stripeWebhookEmailService.dispatchIfEnabled(event, charge, persisted);
+                }
+            }
+            case "payout.paid", "payout.failed" -> {
+                if (dataObject instanceof Payout payout) {
+                    stripeWebhookEmailService.dispatchIfEnabled(event, payout, persisted);
                 }
             }
             default -> log.debug("Ignoring Stripe event type {}", event.getType());
         }
+    }
+
+    private static String extractObjectId(StripeObject dataObject) {
+        if (dataObject instanceof PaymentIntent intent) {
+            return intent.getId();
+        }
+        if (dataObject instanceof Invoice invoice) {
+            return invoice.getId();
+        }
+        if (dataObject instanceof Account account) {
+            return account.getId();
+        }
+        if (dataObject instanceof com.stripe.model.Subscription subscription) {
+            return subscription.getId();
+        }
+        if (dataObject instanceof com.stripe.model.Charge charge) {
+            return charge.getId();
+        }
+        if (dataObject instanceof Payout payout) {
+            return payout.getId();
+        }
+        if (dataObject instanceof Session session) {
+            return session.getId();
+        }
+        return null;
     }
 
     private Event constructEvent(String payload, String signatureHeader) {
@@ -109,7 +167,6 @@ public class WebhookService {
                 return session;
             }
         } catch (Exception ignored) {
-            // API version mismatch — fall back to retrieving the session by id.
         }
         try {
             String sessionId = checkoutSessionId(event.getDataObjectDeserializer().getRawJson());

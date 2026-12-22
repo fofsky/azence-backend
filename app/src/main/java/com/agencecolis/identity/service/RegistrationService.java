@@ -56,7 +56,7 @@ public class RegistrationService {
         ));
         eventPublisher.userRegistered(new IdentityEvents.UserRegistered(
                 userId, email, Role.SHIPPER, null, request.firstName(), request.lastName(), null, request.phone(),
-                null, null
+                null, null, null, null
         ));
         return user;
     }
@@ -86,6 +86,8 @@ public class RegistrationService {
                 request.lastName(),
                 request.commercialName(),
                 request.phone().trim(),
+                null,
+                null,
                 null,
                 null
         ));

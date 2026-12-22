@@ -9,7 +9,7 @@ import com.agencecolis.platform.security.JwtPrincipal;
 import com.agencecolis.provider.domain.Profile;
 import com.agencecolis.provider.repo.ProfileRepository;
 import com.agencecolis.provider.service.AdminProviderService;
-import com.agencecolis.provider.service.ProviderReportNotificationService;
+import com.agencecolis.notification.service.NotificationService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -39,7 +39,7 @@ class ProviderReportServiceTest {
     @Mock
     private AdminJournal adminJournal;
     @Mock
-    private ProviderReportNotificationService notificationService;
+    private NotificationService notificationService;
     @Mock
     private AdminProviderService adminProviderService;
 

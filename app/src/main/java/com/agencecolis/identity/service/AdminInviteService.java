@@ -29,7 +29,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AdminInviteService {
 
-    static final Duration TTL = Duration.ofHours(8);
+    public static final Duration TTL = Duration.ofHours(8);
     static final String INVALID = "Invalid or expired invite.";
 
     private final AdminInviteRepository invites;
@@ -50,8 +50,9 @@ public class AdminInviteService {
         byte[] bytes = new byte[32];
         secureRandom.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        UUID inviteId = UUID.randomUUID();
         invites.save(new AdminInvite(
-                UUID.randomUUID(),
+                inviteId,
                 user.getId(),
                 tokenHasher.hash(token),
                 now.plus(TTL)
@@ -59,7 +60,9 @@ public class AdminInviteService {
         events.adminInviteRequested(new IdentityEvents.AdminInviteRequested(
                 user.getId(),
                 user.getEmail(),
-                link(token)
+                link(token),
+                inviteId,
+                user.getDisplayName()
         ));
     }
 

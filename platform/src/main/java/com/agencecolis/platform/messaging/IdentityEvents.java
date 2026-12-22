@@ -25,21 +25,28 @@ public final class IdentityEvents {
             String commercialName,
             String phone,
             String login,
-            String temporaryPassword
+            String temporaryPassword,
+            UUID credentialEventId,
+            UUID agencyOwnerId
     ) {
     }
 
     public record PasswordResetRequested(
             UUID userId,
             String email,
-            String code
+            String code,
+            UUID otpChallengeId,
+            String purpose,
+            String firstName
     ) {
     }
 
     public record AdminInviteRequested(
             UUID userId,
             String email,
-            String link
+            String link,
+            UUID inviteId,
+            String firstName
     ) {
     }
 }

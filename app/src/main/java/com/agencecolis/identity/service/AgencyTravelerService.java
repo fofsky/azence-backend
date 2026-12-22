@@ -88,6 +88,7 @@ public class AgencyTravelerService {
                 now
         ));
         NameParts name = splitName(fullName);
+        UUID credentialEventId = UUID.randomUUID();
         eventPublisher.userRegistered(new IdentityEvents.UserRegistered(
                 userId,
                 email,
@@ -98,7 +99,9 @@ public class AgencyTravelerService {
                 fullName,
                 request.phone().trim(),
                 login,
-                password
+                password,
+                credentialEventId,
+                principal.id()
         ));
         return new CreatedTraveler(toResponse(traveler), login, password);
     }

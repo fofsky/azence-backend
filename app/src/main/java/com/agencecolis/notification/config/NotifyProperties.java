@@ -7,6 +7,10 @@ public record NotifyProperties(
         String from,
         String contactInbox,
         boolean emailEnabled,
+        boolean stripeEmailsEnabled,
+        boolean legacyFallbackOnConfigError,
+        String appPublicUrl,
+        String agencyDashboardUrl,
         Envoy envoy
 ) {
     public record Envoy(String baseUrl, String apiKey, String webhookSecret) {

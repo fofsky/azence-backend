@@ -169,12 +169,14 @@ public class ShipmentService {
             throw new BadRequestException("Shipment has no further steps.");
         }
         shipment.advanceTo(next);
-        stepEventRepository.save(new StepEvent(UUID.randomUUID(), shipment.getId(), next, Instant.now()));
+        UUID stepEventId = UUID.randomUUID();
+        stepEventRepository.save(new StepEvent(stepEventId, shipment.getId(), next, Instant.now()));
         eventPublisher.shipmentStepUpdated(new LogisticsEvents.ShipmentStepUpdated(
                 shipment.getId(),
                 shipment.getRequestId(),
                 shipment.getTrackingCode(),
-                next
+                next,
+                stepEventId
         ));
         return toResponse(shipment, false);
     }
@@ -200,12 +202,14 @@ public class ShipmentService {
                 continue;
             }
             shipment.advanceTo(next);
-            stepEventRepository.save(new StepEvent(UUID.randomUUID(), shipment.getId(), next, Instant.now()));
+            UUID stepEventId = UUID.randomUUID();
+            stepEventRepository.save(new StepEvent(stepEventId, shipment.getId(), next, Instant.now()));
             eventPublisher.shipmentStepUpdated(new LogisticsEvents.ShipmentStepUpdated(
                     shipment.getId(),
                     shipment.getRequestId(),
                     shipment.getTrackingCode(),
-                    next
+                    next,
+                    stepEventId
             ));
             advanced.add(toResponse(shipment, false));
         }

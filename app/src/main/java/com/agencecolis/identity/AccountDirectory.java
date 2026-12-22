@@ -83,7 +83,7 @@ public class AccountDirectory {
                     "Les voyageurs se créent depuis le compte agence, pas depuis la console.");
             default -> throw new BadRequestException("Unknown account kind.");
         };
-        passwordResetService.requestOtp(new OtpRequest(user.getEmail()));
+        passwordResetService.requestAdminReset(user.getId());
         return require(user.getId());
     }
 
@@ -106,9 +106,8 @@ public class AccountDirectory {
 
     @Transactional
     public void requestReset(UUID userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("Account not found."));
-        passwordResetService.requestOtp(new OtpRequest(user.getEmail()));
+        userRepository.findById(userId).orElseThrow(() -> new NotFoundException("Account not found."));
+        passwordResetService.requestAdminReset(userId);
     }
 
     private List<Account> assemble(List<User> users) {

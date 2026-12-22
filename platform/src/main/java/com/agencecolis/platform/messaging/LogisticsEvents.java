@@ -25,7 +25,8 @@ public final class LogisticsEvents {
             UUID shipmentId,
             UUID requestId,
             String trackingCode,
-            String step
+            String step,
+            UUID stepEventId
     ) {
     }
 }

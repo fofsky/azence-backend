@@ -161,7 +161,7 @@ public class AdminDisputeService {
             adminShipperService.applySuspension(principal, dispute.getShipperId(), true, motif);
         }
         dispute.close(normalized, payer, motif);
-        disputeNotificationService.notifyClosed(dispute, normalized, payer, motif);
+        disputeNotificationService.notifyClosed(dispute, normalized, payer, motif, Instant.now().toEpochMilli());
         adminJournal.record(principal, "dispute_closed", dispute.getSubject(), "/disputes/" + dispute.getId());
         return toResponse(dispute);
     }

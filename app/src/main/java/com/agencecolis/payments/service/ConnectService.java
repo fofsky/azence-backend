@@ -21,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -50,6 +51,22 @@ public class ConnectService {
         } catch (StripeException ex) {
             throw new BadRequestException("Unable to create Connect account link: " + ex.getMessage());
         }
+    }
+
+    public Optional<String> onboardingUrlForProvider(UUID providerId) {
+        return connectAccountRepository.findByProviderId(providerId).flatMap(account -> {
+            try {
+                var link = stripeClient.accountLinks().create(AccountLinkCreateParams.builder()
+                        .setAccount(account.getStripeAccountId())
+                        .setRefreshUrl(paymentsProperties.connectRefreshUrl())
+                        .setReturnUrl(paymentsProperties.connectReturnUrl())
+                        .setType(AccountLinkCreateParams.Type.ACCOUNT_ONBOARDING)
+                        .build());
+                return Optional.ofNullable(link.getUrl());
+            } catch (StripeException ex) {
+                return Optional.empty();
+            }
+        });
     }
 
     @Transactional

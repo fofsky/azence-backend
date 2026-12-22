@@ -25,6 +25,11 @@ public class SmtpEmailSender implements EmailSender {
 
     @Override
     public void send(String to, String subject, String bodyText) {
+        send(to, subject, bodyText, null);
+    }
+
+    @Override
+    public void send(String to, String subject, String bodyText, String replyTo) {
         if (to == null || to.isBlank()) {
             throw new IllegalArgumentException("Email recipient is required");
         }
@@ -40,6 +45,9 @@ public class SmtpEmailSender implements EmailSender {
             helper.setTo(to.trim());
             helper.setSubject(safeSubject);
             helper.setText(html, true);
+            if (replyTo != null && !replyTo.isBlank()) {
+                helper.setReplyTo(replyTo.trim());
+            }
             mailSender.send(message);
             log.info("Email sent to {} subject={}", to.trim(), safeSubject);
         } catch (RuntimeException ex) {

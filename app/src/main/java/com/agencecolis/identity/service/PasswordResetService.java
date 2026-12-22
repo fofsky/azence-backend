@@ -4,7 +4,9 @@ import com.agencecolis.identity.web.dto.OtpRequest;
 import com.agencecolis.identity.web.dto.ResetPasswordRequest;
 import com.agencecolis.identity.domain.Credential;
 import com.agencecolis.identity.domain.OtpChallenge;
+import com.agencecolis.identity.domain.ShipperProfile;
 import com.agencecolis.identity.domain.User;
+import com.agencecolis.identity.repo.ShipperProfileRepository;
 import com.agencecolis.identity.messaging.IdentityEventPublisher;
 import com.agencecolis.platform.messaging.IdentityEvents;
 import com.agencecolis.identity.repo.AgencyTravelerRepository;
@@ -12,6 +14,7 @@ import com.agencecolis.identity.repo.CredentialRepository;
 import com.agencecolis.identity.repo.OtpChallengeRepository;
 import com.agencecolis.identity.repo.UserRepository;
 import com.agencecolis.identity.security.TokenHasher;
+import com.agencecolis.platform.messaging.OtpEmailPurpose;
 import com.agencecolis.platform.error.BadRequestException;
 import com.agencecolis.platform.error.ForbiddenException;
 import com.agencecolis.platform.error.NotFoundException;
@@ -32,6 +35,7 @@ import java.util.UUID;
 public class PasswordResetService {
 
     private final UserRepository userRepository;
+    private final ShipperProfileRepository shipperProfileRepository;
     private final AgencyTravelerRepository travelerRepository;
     private final AccountStatusService accountStatusService;
     private final CredentialRepository credentialRepository;
@@ -48,14 +52,20 @@ public class PasswordResetService {
 
     @Transactional
     public void requestOtp(OtpRequest request) {
-        userRepository.findByEmailIgnoreCase(request.email().trim().toLowerCase()).ifPresent(this::issueCode);
+        userRepository.findByEmailIgnoreCase(request.email().trim().toLowerCase())
+                .ifPresent(user -> issueCode(user, OtpEmailPurpose.PASSWORD_RESET));
+    }
+
+    @Transactional
+    public void requestAdminReset(UUID userId) {
+        userRepository.findById(userId).ifPresent(user -> issueCode(user, OtpEmailPurpose.ADMIN_RESET));
     }
 
     @Transactional
     public void requestTravelerLoginCode(String email) {
         User user = travelerByEmail(email);
         assertTravelerCanSignIn(user);
-        issueCode(user);
+        issueCode(user, OtpEmailPurpose.TRAVELER_LOGIN);
     }
 
     @Transactional
@@ -115,18 +125,31 @@ public class PasswordResetService {
         });
     }
 
-    private void issueCode(User user) {
+    private void issueCode(User user, String purpose) {
         String code = String.format("%06d", secureRandom.nextInt(1_000_000));
+        UUID challengeId = UUID.randomUUID();
         OtpChallenge challenge = new OtpChallenge(
-                UUID.randomUUID(),
+                challengeId,
                 user.getId(),
                 tokenHasher.hash(code),
                 Instant.now().plus(otpTtl)
         );
         otpChallengeRepository.save(challenge);
         eventPublisher.passwordResetRequested(new IdentityEvents.PasswordResetRequested(
-                user.getId(), user.getEmail(), code
+                user.getId(),
+                user.getEmail(),
+                code,
+                challengeId,
+                purpose,
+                resolveFirstName(user)
         ));
+    }
+
+    private String resolveFirstName(User user) {
+        return shipperProfileRepository.findById(user.getId())
+                .map(ShipperProfile::getFirstName)
+                .filter(name -> name != null && !name.isBlank())
+                .orElse(user.getDisplayName());
     }
 
     @Transactional

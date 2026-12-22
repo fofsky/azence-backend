@@ -290,14 +290,16 @@ public class TripService {
                 continue;
             }
             shipment.advanceTo("ARRIVED");
-            stepEventRepository.save(new StepEvent(UUID.randomUUID(), shipment.getId(), "ARRIVED", now));
+            UUID stepEventId = UUID.randomUUID();
+            stepEventRepository.save(new StepEvent(stepEventId, shipment.getId(), "ARRIVED", now));
             recipientPickupPinService.ensureForShipment(shipment.getId());
             handoverRepository.findById(shipment.getId()).ifPresent(handover -> handover.markReadyForPickup(now));
             eventPublisher.shipmentStepUpdated(new LogisticsEvents.ShipmentStepUpdated(
                     shipment.getId(),
                     shipment.getRequestId(),
                     shipment.getTrackingCode(),
-                    "ARRIVED"
+                    "ARRIVED",
+                    stepEventId
             ));
         }
     }

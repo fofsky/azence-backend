@@ -140,12 +140,14 @@ public class HandoverService {
         handover.assignHandedOverBy(principal.id());
         if (!"DELIVERED".equals(shipment.getCurrentStep())) {
             shipment.advanceTo("DELIVERED");
-            stepEventRepository.save(new StepEvent(UUID.randomUUID(), shipment.getId(), "DELIVERED", now));
+            UUID stepEventId = UUID.randomUUID();
+            stepEventRepository.save(new StepEvent(stepEventId, shipment.getId(), "DELIVERED", now));
             eventPublisher.shipmentStepUpdated(new LogisticsEvents.ShipmentStepUpdated(
                     shipment.getId(),
                     shipment.getRequestId(),
                     shipment.getTrackingCode(),
-                    "DELIVERED"
+                    "DELIVERED",
+                    stepEventId
             ));
         }
         String sender = shipperNames.namesById(List.of(parcel.getShipperId()))
@@ -423,12 +425,14 @@ public class HandoverService {
         handover.assignHandedOverBy(principal.id());
         if (!"DELIVERED".equals(shipment.getCurrentStep())) {
             shipment.advanceTo("DELIVERED");
-            stepEventRepository.save(new StepEvent(UUID.randomUUID(), shipment.getId(), "DELIVERED", now));
+            UUID stepEventId = UUID.randomUUID();
+            stepEventRepository.save(new StepEvent(stepEventId, shipment.getId(), "DELIVERED", now));
             eventPublisher.shipmentStepUpdated(new LogisticsEvents.ShipmentStepUpdated(
                     shipment.getId(),
                     shipment.getRequestId(),
                     shipment.getTrackingCode(),
-                    "DELIVERED"
+                    "DELIVERED",
+                    stepEventId
             ));
         }
     }
