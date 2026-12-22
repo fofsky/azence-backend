@@ -15,13 +15,12 @@ public class CorsConfig {
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(List.of(
+                "https://azence.io",
                 "https://www.azence.io",
-                " https://admin.azence.io",
-                " https://azence.io",
-                " http://localhost:3000",
-                " http://localhost:8081",
-                " http://localhost:5173"
-                
+                "https://admin.azence.io",
+                "http://localhost:5173",
+                "http://localhost:3000",
+                "http://localhost:8081"
         ));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
