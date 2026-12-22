@@ -1,5 +1,6 @@
 target/
 .env
+.env.hostinger
 .idea/workspace.xml
 .idea/shelf/
 .idea/httpRequests/
@@ -9,3 +10,16 @@ target/
 .classpath
 .project
 .settings/
+
+docker build -t agence-admin:local .
+docker tag agence-admin:local ghcr.io/fofsky/azence-backend:latest
+docker push ghcr.io/fofsky/azence-backend:latest
+
+On the VPS:
+
+
+docker pull ghcr.io/fofsky/azence-backend:latest
+docker inspect agence-admin --format "{{range \$k, \$v := .NetworkSettings.Networks}}{{\$k}}{{end}}"
+docker rm -f agence-admin
+docker run -d --name agence-admin --restart unless-stopped --network NETWORK_NAME -p 127.0.0.1:8080:8080 --env-file /root/agence-admin.env ghcr.io/fofsky/azence-backend:latest
+curl -s https://srv2290275.hstgr.cloud/actuator/health

@@ -35,14 +35,15 @@ public class ConnectService {
     private final PromoService promoService;
 
     @Transactional
-    public ConnectLinkResponse createAccountLink(JwtPrincipal principal) {
+    public ConnectLinkResponse createAccountLink(JwtPrincipal principal, String portalOrigin) {
         requireProvider(principal);
         ConnectAccount account = ensureAccount(principal);
+        String portalBase = portalBase(portalOrigin);
         try {
             var link = stripeClient.accountLinks().create(AccountLinkCreateParams.builder()
                     .setAccount(account.getStripeAccountId())
-                    .setRefreshUrl(paymentsProperties.connectRefreshUrl())
-                    .setReturnUrl(paymentsProperties.connectReturnUrl())
+                    .setRefreshUrl(portalBase + "/connect/refresh")
+                    .setReturnUrl(portalBase + "/connect/return")
                     .setType(AccountLinkCreateParams.Type.ACCOUNT_ONBOARDING)
                     .build());
             return new ConnectLinkResponse(link.getUrl(), account.getStatus());
@@ -172,6 +173,44 @@ public class ConnectService {
                 RequestOptions.builder(),
                 CONNECT_API_VERSION
         ).build();
+    }
+
+    /**
+     * Stripe renvoie le navigateur sur l’origine du portail qui a ouvert le lien.
+     * Une origine inconnue retombe sur l’URL configurée, pour ne pas suivre un en-tête arbitraire.
+     */
+    private String portalBase(String origin) {
+        String trusted = trustedOrigin(origin);
+        if (trusted != null) {
+            return trusted;
+        }
+        return originOf(paymentsProperties.connectReturnUrl());
+    }
+
+    private static String trustedOrigin(String origin) {
+        if (origin == null || origin.isBlank()) {
+            return null;
+        }
+        String value = origin.trim();
+        if (value.endsWith("/")) {
+            value = value.substring(0, value.length() - 1);
+        }
+        return switch (value) {
+            case "https://www.azence.io", "https://azence.io", "http://localhost:3000" -> value;
+            default -> null;
+        };
+    }
+
+    private static String originOf(String url) {
+        if (url == null || url.isBlank()) {
+            return "http://localhost:3000";
+        }
+        int scheme = url.indexOf("://");
+        if (scheme < 0) {
+            return "http://localhost:3000";
+        }
+        int path = url.indexOf('/', scheme + 3);
+        return path < 0 ? url : url.substring(0, path);
     }
 
     private static void requireProvider(JwtPrincipal principal) {

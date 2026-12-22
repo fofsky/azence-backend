@@ -79,8 +79,8 @@ public class PaymentsController {
     }
 
     @PostMapping("/api/connect/account-links")
-    ConnectLinkResponse connectLink() {
-        return connectService.createAccountLink(SecuritySupport.requireUser());
+    ConnectLinkResponse connectLink(HttpServletRequest request) {
+        return connectService.createAccountLink(SecuritySupport.requireUser(), request.getHeader("Origin"));
     }
 
     @GetMapping("/api/connect/status")
