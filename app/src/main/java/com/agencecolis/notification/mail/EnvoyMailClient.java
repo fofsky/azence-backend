@@ -20,18 +20,30 @@ public class EnvoyMailClient {
 
     public EnvoyMailClient(NotifyProperties notifyProperties, RestClient.Builder restClientBuilder) {
         this.notifyProperties = notifyProperties;
-        String baseUrl = notifyProperties.envoy().baseUrl().trim();
+        NotifyProperties.Envoy envoyProperties = notifyProperties == null ? null : notifyProperties.envoy();
+        String baseUrl = envoyProperties == null || envoyProperties.baseUrl() == null
+                ? ""
+                : envoyProperties.baseUrl().trim();
         if (baseUrl.endsWith("/")) {
             baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
         }
-        this.envoy = restClientBuilder
-                .baseUrl(baseUrl)
-                .defaultHeader("Authorization", "Bearer " + notifyProperties.envoy().apiKey().trim())
-                .build();
+        String apiKey = envoyProperties == null || envoyProperties.apiKey() == null
+                ? ""
+                : envoyProperties.apiKey().trim();
+        RestClient.Builder builder = restClientBuilder == null ? RestClient.builder() : restClientBuilder;
+        if (!baseUrl.isBlank()) {
+            builder = builder.baseUrl(baseUrl);
+        }
+        if (!apiKey.isBlank()) {
+            builder = builder.defaultHeader("Authorization", "Bearer " + apiKey);
+        }
+        this.envoy = builder.build();
     }
 
     public boolean configured() {
-        return notifyProperties.envoy() != null && notifyProperties.envoy().configured();
+        return notifyProperties != null
+                && notifyProperties.envoy() != null
+                && notifyProperties.envoy().configured();
     }
 
     public EnvoySendResult sendLegacyHtml(TemplateEmailCommand command) {

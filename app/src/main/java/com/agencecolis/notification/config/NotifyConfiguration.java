@@ -10,8 +10,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.web.client.RestClient;
 
-import java.util.Optional;
-
 @Configuration
 @EnableConfigurationProperties({NotifyProperties.class, EnvoyTemplateSlugs.class})
 public class NotifyConfiguration {
@@ -26,10 +24,7 @@ public class NotifyConfiguration {
     }
 
     @Bean
-    Optional<EnvoyMailClient> envoyMailClient(NotifyProperties notifyProperties, RestClient.Builder restClientBuilder) {
-        if (notifyProperties.envoy() != null && notifyProperties.envoy().configured()) {
-            return Optional.of(new EnvoyMailClient(notifyProperties, restClientBuilder));
-        }
-        return Optional.empty();
+    EnvoyMailClient envoyMailClient(NotifyProperties notifyProperties, RestClient.Builder restClientBuilder) {
+        return new EnvoyMailClient(notifyProperties, restClientBuilder);
     }
 }
