@@ -13,11 +13,11 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import java.net.URI;
 
 @Configuration
-@EnableConfigurationProperties(S3Properties.class)
-public class S3Config {
+@EnableConfigurationProperties(R2Properties.class)
+public class R2Config {
 
     @Bean
-    S3Client s3Client(S3Properties properties) {
+    S3Client r2Client(R2Properties properties) {
         return S3Client.builder()
                 .endpointOverride(URI.create(properties.endpoint()))
                 .region(Region.of(properties.region()))
@@ -28,7 +28,7 @@ public class S3Config {
     }
 
     @Bean
-    S3Presigner s3Presigner(S3Properties properties) {
+    S3Presigner r2Presigner(R2Properties properties) {
         return S3Presigner.builder()
                 .endpointOverride(URI.create(properties.endpoint()))
                 .region(Region.of(properties.region()))

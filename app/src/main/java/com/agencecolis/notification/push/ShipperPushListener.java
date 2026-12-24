@@ -91,7 +91,7 @@ public class ShipperPushListener {
                 .orElse(null);
         ZoneId arrivalZone = ArrivalDateZoneResolver.resolve(destination, origin, agencyCountry);
         String arrivedAt = EmailVariableFormatter.formatDateOnly(Instant.now(), arrivalZone, locale);
-        String appBase = notifyProperties.appPublicUrl() == null ? "https://azence.io" : notifyProperties.appPublicUrl().trim();
+        String appBase = notifyProperties.appPublicUrl() == null ? "" : notifyProperties.appPublicUrl().trim();
         while (appBase.endsWith("/")) {
             appBase = appBase.substring(0, appBase.length() - 1);
         }

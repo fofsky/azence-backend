@@ -40,7 +40,7 @@ public class AdminInviteService {
     private final IdentityEventPublisher events;
     private final SecureRandom secureRandom = new SecureRandom();
 
-    @Value("${agence.admin.public-url:http://localhost:5173}")
+    @Value("${agence.admin.public-url}")
     private String publicUrl;
 
     @Transactional
@@ -86,7 +86,7 @@ public class AdminInviteService {
     }
 
     private String link(String token) {
-        String origin = publicUrl == null ? "http://localhost:5173" : publicUrl.trim();
+        String origin = publicUrl == null ? "" : publicUrl.trim();
         while (origin.endsWith("/")) {
             origin = origin.substring(0, origin.length() - 1);
         }

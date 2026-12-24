@@ -204,30 +204,37 @@ public class ConnectService {
         return originOf(paymentsProperties.connectReturnUrl());
     }
 
-    private static String trustedOrigin(String origin) {
+    private String trustedOrigin(String origin) {
         if (origin == null || origin.isBlank()) {
             return null;
         }
-        String value = origin.trim();
-        if (value.endsWith("/")) {
-            value = value.substring(0, value.length() - 1);
+        String value = normalizeOrigin(origin);
+        for (String trusted : paymentsProperties.connectTrustedOrigins()) {
+            if (value.equals(normalizeOrigin(trusted))) {
+                return value;
+            }
         }
-        return switch (value) {
-            case "https://www.azence.io", "https://azence.io", "http://localhost:3000" -> value;
-            default -> null;
-        };
+        return null;
     }
 
-    private static String originOf(String url) {
+    private String originOf(String url) {
         if (url == null || url.isBlank()) {
-            return "http://localhost:3000";
+            return "";
         }
         int scheme = url.indexOf("://");
         if (scheme < 0) {
-            return "http://localhost:3000";
+            return "";
         }
         int path = url.indexOf('/', scheme + 3);
         return path < 0 ? url : url.substring(0, path);
+    }
+
+    private static String normalizeOrigin(String origin) {
+        String value = origin.trim();
+        if (value.endsWith("/")) {
+            return value.substring(0, value.length() - 1);
+        }
+        return value;
     }
 
     private static void requireProvider(JwtPrincipal principal) {

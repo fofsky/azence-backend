@@ -24,7 +24,7 @@ class CorsConfigTest {
 
     @BeforeEach
     void loadConfiguration() {
-        var source = new CorsConfig().corsConfigurationSource();
+        var source = new CorsConfig(new CorsProperties(EXPECTED_ORIGINS)).corsConfigurationSource();
         cors = source.getCorsConfiguration(new MockHttpServletRequest("GET", "/api/billing/stripe-config"));
         assertThat(cors).isNotNull();
     }

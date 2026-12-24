@@ -1,6 +1,6 @@
 package com.agencecolis.media.service;
 
-import com.agencecolis.media.config.S3Properties;
+import com.agencecolis.media.config.R2Properties;
 import com.agencecolis.media.domain.StoredObject;
 import com.agencecolis.media.repo.StoredObjectRepository;
 import com.agencecolis.media.web.dto.FileUrlResponse;
@@ -35,9 +35,9 @@ public class MediaService {
     private static final long MAX_SIZE_BYTES = 25L * 1024 * 1024;
 
     private final StoredObjectRepository storedObjectRepository;
-    private final S3Client s3Client;
-    private final S3Presigner s3Presigner;
-    private final S3Properties s3Properties;
+    private final S3Client r2Client;
+    private final S3Presigner r2Presigner;
+    private final R2Properties r2Properties;
 
     @Transactional
     public SignUploadResponse signUpload(JwtPrincipal principal, String purpose, String contentType, long sizeBytes) {
@@ -57,12 +57,12 @@ public class MediaService {
         ));
 
         PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(s3Properties.bucket())
+                .bucket(r2Properties.bucket())
                 .key(objectKey)
                 .contentType(contentType)
                 .contentLength(sizeBytes)
                 .build();
-        String uploadUrl = s3Presigner.presignPutObject(PutObjectPresignRequest.builder()
+        String uploadUrl = r2Presigner.presignPutObject(PutObjectPresignRequest.builder()
                         .signatureDuration(PRESIGN_TTL)
                         .putObjectRequest(putObjectRequest)
                         .build())
@@ -123,10 +123,10 @@ public class MediaService {
     public Optional<PublicCoverPayload> readProviderCover(UUID providerUserId, String coverKey) {
         return resolveProviderCover(providerUserId, coverKey).map(stored -> {
             GetObjectRequest request = GetObjectRequest.builder()
-                    .bucket(s3Properties.bucket())
+                    .bucket(r2Properties.bucket())
                     .key(stored.getObjectKey())
                     .build();
-            ResponseBytes<GetObjectResponse> object = s3Client.getObjectAsBytes(request);
+            ResponseBytes<GetObjectResponse> object = r2Client.getObjectAsBytes(request);
             return new PublicCoverPayload(object.asByteArray(), stored.getContentType());
         });
     }
@@ -158,10 +158,10 @@ public class MediaService {
 
     private String presignGetUrl(StoredObject stored) {
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
-                .bucket(s3Properties.bucket())
+                .bucket(r2Properties.bucket())
                 .key(stored.getObjectKey())
                 .build();
-        return s3Presigner.presignGetObject(GetObjectPresignRequest.builder()
+        return r2Presigner.presignGetObject(GetObjectPresignRequest.builder()
                         .signatureDuration(PRESIGN_TTL)
                         .getObjectRequest(getObjectRequest)
                         .build())

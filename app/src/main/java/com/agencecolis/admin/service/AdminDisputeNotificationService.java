@@ -187,7 +187,7 @@ public class AdminDisputeNotificationService {
     private String agencyDisputesLink() {
         String dashboard = notifyProperties.agencyDashboardUrl();
         if (dashboard == null || dashboard.isBlank()) {
-            return "https://azence.io/dashboard/litiges";
+            return "";
         }
         String base = dashboard.trim();
         while (base.endsWith("/")) {

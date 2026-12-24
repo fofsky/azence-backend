@@ -256,7 +256,7 @@ public class NotificationService {
     }
 
     private String loginUrl(Role role) {
-        String base = notifyProperties.appPublicUrl() == null ? "https://azence.io" : notifyProperties.appPublicUrl().trim();
+        String base = notifyProperties.appPublicUrl() == null ? "" : notifyProperties.appPublicUrl().trim();
         base = trimTrailingSlashes(base);
         if (role == Role.PROVIDER) {
             String dashboard = notifyProperties.agencyDashboardUrl();

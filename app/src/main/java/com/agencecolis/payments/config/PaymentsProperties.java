@@ -3,6 +3,7 @@ package com.agencecolis.payments.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -13,6 +14,7 @@ public record PaymentsProperties(
         String portalReturnUrl,
         String connectRefreshUrl,
         String connectReturnUrl,
+        List<String> connectTrustedOrigins,
         int platformFeeBps,
         String defaultCurrency,
         Map<String, PlanDefinition> plans
@@ -25,6 +27,12 @@ public record PaymentsProperties(
             plans.forEach((key, value) -> normalized.put(key.toUpperCase(Locale.ROOT), value));
             plans = Map.copyOf(normalized);
         }
+        connectTrustedOrigins = connectTrustedOrigins == null
+                ? List.of()
+                : connectTrustedOrigins.stream()
+                .map(origin -> origin == null ? "" : origin.trim())
+                .filter(origin -> !origin.isEmpty())
+                .toList();
         if (defaultCurrency == null || defaultCurrency.isBlank()) {
             defaultCurrency = "USD";
         }

@@ -64,6 +64,7 @@ class StripeWebhookPayoutTest {
         providerId = UUID.randomUUID();
         PaymentsProperties payments = new PaymentsProperties(
                 "https://ok", "https://cancel", "https://portal", "https://refresh", "https://return",
+                java.util.List.of("https://www.azence.io"),
                 0, "USD", Map.of()
         );
         service = new StripeWebhookEmailService(

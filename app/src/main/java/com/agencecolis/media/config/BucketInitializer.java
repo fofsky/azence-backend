@@ -19,14 +19,14 @@ import software.amazon.awssdk.services.s3.model.S3Exception;
 @RequiredArgsConstructor
 public class BucketInitializer implements ApplicationRunner {
 
-    private final S3Client s3Client;
-    private final S3Properties properties;
+    private final S3Client r2Client;
+    private final R2Properties properties;
 
     @Override
     public void run(ApplicationArguments args) {
         String bucket = properties.bucket();
         try {
-            s3Client.headBucket(HeadBucketRequest.builder().bucket(bucket).build());
+            r2Client.headBucket(HeadBucketRequest.builder().bucket(bucket).build());
             allowBrowserUploads(bucket);
         } catch (NoSuchBucketException ex) {
             createBucket(bucket);
@@ -34,26 +34,26 @@ public class BucketInitializer implements ApplicationRunner {
             if (ex.statusCode() == 404) {
                 createBucket(bucket);
             } else {
-                log.warn("Unable to verify S3 bucket {}: {}", bucket, ex.getMessage());
+                log.warn("Unable to verify R2 bucket {}: {}", bucket, ex.getMessage());
             }
         } catch (RuntimeException ex) {
-            log.warn("S3 unavailable at startup (bucket {}): {}", bucket, ex.getMessage());
+            log.warn("R2 unavailable at startup (bucket {}): {}", bucket, ex.getMessage());
         }
     }
 
     private void createBucket(String bucket) {
         try {
-            s3Client.createBucket(CreateBucketRequest.builder().bucket(bucket).build());
-            log.info("Created S3 bucket {}", bucket);
+            r2Client.createBucket(CreateBucketRequest.builder().bucket(bucket).build());
+            log.info("Created R2 bucket {}", bucket);
             allowBrowserUploads(bucket);
         } catch (RuntimeException ex) {
-            log.warn("Unable to create S3 bucket {}: {}", bucket, ex.getMessage());
+            log.warn("Unable to create R2 bucket {}: {}", bucket, ex.getMessage());
         }
     }
 
     private void allowBrowserUploads(String bucket) {
         try {
-            s3Client.putBucketCors(PutBucketCorsRequest.builder()
+            r2Client.putBucketCors(PutBucketCorsRequest.builder()
                     .bucket(bucket)
                     .corsConfiguration(CORSConfiguration.builder()
                             .corsRules(CORSRule.builder()
